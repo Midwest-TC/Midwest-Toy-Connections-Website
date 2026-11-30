@@ -4,7 +4,7 @@
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <title>Midwest Toy Connections</title>
-        <link rel="icon" type="image/png" href="mtc-icon.png">
+        <link rel="icon" type="image/png" sizes="512x512" href="/mtc-icon.png" />
         <link rel="stylesheet" href="index.css" />
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
         <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -59,25 +59,55 @@
                 </a>
             </div>
     </header>
-        <main class="terms-section">
-            <section class="container">
-                <div class="terms-header">
-                    <div>
-                        <h1 id="mtcPolicyTitle">Store Policy</h1>
-                        <p>Midwest Toy Connections</p>
+    <section class="payment-success-section">
+        <div class="payment-success-container">
+            <div class="payment-success-card">
+                <div class="success-icon">
+                    <i class="fa-solid fa-check"></i>
+                </div>
+                <h1>Payment Successful!</h1>
+                <p class="success-message">
+                    Thank you for your purchase from Midwest Toy Connections.
+                    Your payment has been successfully processed and your order
+                    is now being prepared.
+                </p>
+                <div class="payment-order-info">
+                    <h3>
+                        <i class="fa-solid fa-receipt"></i>
+                        Order Information
+                    </h3>
+                    <div class="payment-order-row">
+                        <span>Order Number</span>
+                        <span id="successOrderNumber">
+                            Loading...
+                        </span>
+                    </div>
+                    <div class="payment-order-row">
+                        <span>Payment Status</span>
+                        <span id="successPaymentStatus">Loading...</span>
+                    </div>
+                    <div class="payment-order-row">
+                        <span>Order Status</span>
+                        <span id="successOrderStatus">Loading...</span>
                     </div>
                 </div>
-                <div class="terms-card">
-                    <div id="mtcPolicyDynamicSections">
-                        <div class="mtc-legal-loading">
-                            <i class="fa-solid fa-spinner fa-spin"></i>
-                            Loading Policy...
-                        </div>
-                    </div>
-                    <div class="privacy-last-updated" id="mtcPolicyLastUpdated">Last updated: Loading...</div>
+                <div class="payment-success-buttons">
+                    <a href="mw-visit-store.html" class="payment-success-btn primary">
+                        <i class="fa-solid fa-house"></i>
+                        Continue Shopping
+                    </a>
+                    <a href="mw-track-order.html" class="payment-success-btn secondary">
+                        <i class="fa-solid fa-truck"></i>
+                        Track Order
+                    </a>
                 </div>
-            </section>
-        </main>
+                <p class="payment-email-notice">
+                    A confirmation email will be sent to the email address
+                    provided during checkout.
+                </p>
+            </div>
+        </div>
+    </section>
     <footer class="footer">
         <div class="footer-container">
             <div class="footer-logo">
