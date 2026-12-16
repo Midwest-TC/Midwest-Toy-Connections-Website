@@ -858,11 +858,11 @@ button.addEventListener("click", () => {
                 break;
 
             case "name-asc":
-                sorted.sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")));
+                sorted.sort((a, b) => String(a.product_name || "").localeCompare(String(b.product_name || "")));
                 break;
 
             case "name-desc":
-                sorted.sort((a, b) => String(b.name || "").localeCompare(String(a.name || "")));
+                sorted.sort((a, b) => String(b.product_name || "").localeCompare(String(a.product_name || "")));
                 break;
 
             case "price-low":
