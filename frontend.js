@@ -4781,7 +4781,30 @@ shippingAddressForm?.addEventListener(
             country: "US",
         };
 
+/* =====================================================
+    REVIEW ORDER LOADING
+===================================================== */
+
+if (!showCheckoutLoading(
+    "Preparing Your Order",
+    "Calculating sales tax and preparing your order details. Please wait..."
+)) {
+    return;
+}
+
 try {
+
+    if (shippingAddressContinue) {
+        shippingAddressContinue.disabled = true;
+        shippingAddressContinue.textContent =
+            "Preparing Order...";
+    }
+
+    if (shippingAddressError) {
+        shippingAddressError.hidden = true;
+        shippingAddressError.textContent = "";
+    }
+
     const taxResult = await calculateCartTax(
         getCart(),
         checkoutShippingAddress,
@@ -4800,7 +4823,11 @@ try {
     await updateCartSummary();
 
 } catch (error) {
+
     console.error("CART TAX ESTIMATE ERROR:", error);
+
+    checkoutShippingAddress = null;
+    estimatedCartTax = null;
 
     if (shippingAddressError) {
         shippingAddressError.textContent = error.message;
@@ -4808,6 +4835,15 @@ try {
     }
 
     return;
+
+} finally {
+
+    hideCheckoutLoading();
+
+    if (shippingAddressContinue) {
+        shippingAddressContinue.disabled = false;
+        shippingAddressContinue.textContent = "Review Order";
+    }
 }
 
         if (shippingAddressError) {
