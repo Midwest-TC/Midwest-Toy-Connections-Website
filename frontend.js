@@ -4268,6 +4268,71 @@ shippingAddressModal
 
 
 /* =====================================================
+    MTC CHECKOUT LOADING SYSTEM
+===================================================== */
+
+let checkoutLoadingTimer = null;
+let checkoutLoadingActive = false;
+
+function showCheckoutLoading(
+    title = "Preparing Your Checkout",
+    message = "Connecting to our secure checkout service. Please wait..."
+) {
+    if (checkoutLoadingActive) return false;
+
+    checkoutLoadingActive = true;
+
+    let overlay = document.getElementById("mtc-checkout-loading");
+
+    if (!overlay) {
+        overlay = document.createElement("div");
+        overlay.id = "mtc-checkout-loading";
+        overlay.className = "mtc-checkout-loading";
+
+        overlay.setAttribute("role", "status");
+        overlay.setAttribute("aria-live", "polite");
+
+        overlay.innerHTML = `
+            <div class="mtc-checkout-loading-box">
+                <div class="mtc-checkout-spinner"></div>
+                <h3 id="mtc-loading-title"></h3>
+                <p id="mtc-loading-message"></p>
+            </div>
+        `;
+
+        document.body.appendChild(overlay);
+    }
+
+    document.getElementById("mtc-loading-title").textContent = title;
+    document.getElementById("mtc-loading-message").textContent = message;
+
+    overlay.hidden = false;
+
+    clearTimeout(checkoutLoadingTimer);
+
+    checkoutLoadingTimer = setTimeout(() => {
+        document.getElementById("mtc-loading-message").textContent =
+            "Our secure checkout service is taking a little longer to respond. Thank you for your patience.";
+    }, 10000);
+
+    return true;
+}
+
+function hideCheckoutLoading() {
+    clearTimeout(checkoutLoadingTimer);
+
+    checkoutLoadingActive = false;
+
+    const overlay = document.getElementById("mtc-checkout-loading");
+
+    if (overlay) {
+        overlay.hidden = true;
+    }
+}
+
+window.addEventListener("pageshow", hideCheckoutLoading);
+
+/* =====================================================
     CREATE STRIPE CHECKOUT
 ===================================================== */
 
@@ -4285,6 +4350,13 @@ async function startStoreCheckout() {
         return;
     }
 
+    if (!showCheckoutLoading(
+        "Preparing Your Checkout",
+        "Connecting to our secure checkout service. Please wait..."
+    )) {
+        return;
+    }
+
     try {
 
         checkoutButton.disabled = true;
@@ -4293,6 +4365,7 @@ async function startStoreCheckout() {
             "Loading Checkout...";
 
         if (shippingAddressContinue) {
+
             shippingAddressContinue.disabled = true;
 
             shippingAddressContinue.textContent =
@@ -4341,9 +4414,19 @@ async function startStoreCheckout() {
             );
         }
 
+        /* =========================================
+           REDIRECT TO STRIPE
+        ========================================= */
+
         window.location.href = data.url;
 
     } catch (error) {
+
+        /* =========================================
+           REMOVE LOADING OVERLAY
+        ========================================= */
+
+        hideCheckoutLoading();
 
         console.error(
             "❌ CHECKOUT ERROR:",
