@@ -1569,7 +1569,7 @@ function createOldProductCard(product) {
     function saveCart(cart) {
     localStorage.setItem("mtc-cart", JSON.stringify(cart));
 
-    estimatedCartTax = null;
+    checkoutReviewReady = false;
 
     const payNowButton = document.getElementById("cart-pay-now");
     const proceedButton = document.getElementById("checkout-btn");
@@ -2343,7 +2343,7 @@ let selectedCartShippingMethod = null;
 // CART DISCOUNT
 // =========================================================
 let appliedCartDiscount = null;
-let estimatedCartTax = null;
+let checkoutReviewReady = false;
 
 let cartFreeShippingEnabled = false;
 let cartFreeShippingMinimum = 0;
@@ -2914,36 +2914,7 @@ shippingMethodsContainer
         ) || null;
 }
 
-        estimatedCartTax = null;
-
-const isPickup =
-    selectedCartShippingMethod?.is_local_pickup === true;
-
-const addressForTax =
-    isPickup ? null : checkoutShippingAddress;
-
-if (isPickup || addressForTax) {
-    try {
-        const taxResult = await calculateCartTax(
-            getCart(),
-            addressForTax,
-            selectedCartShippingMethod.id,
-            appliedCartDiscount?.code || null
-        );
-
-        const calculatedTax = Number(taxResult.tax);
-
-        if (!Number.isFinite(calculatedTax) || calculatedTax < 0) {
-            throw new Error("Invalid sales tax estimate.");
-        }
-
-        estimatedCartTax = calculatedTax;
-
-    } catch (error) {
-        console.error("SHIPPING TAX ERROR:", error);
-        alert("Unable to calculate sales tax: " + error.message);
-    }
-}
+        checkoutReviewReady = false;
 
         const payNowButton = document.getElementById("cart-pay-now");
         const proceedButton = document.getElementById("checkout-btn");
@@ -3156,7 +3127,6 @@ if (
 ) {
     shipping = 0;
 }
-let tax = estimatedCartTax;
 
 // =============================================
 // APPLIED DISCOUNT
@@ -3207,12 +3177,9 @@ const total =
     Math.max(
         0,
         subtotal +
-        shipping +
-        (tax ?? 0) -
+        shipping -
         discountAmount
     );
-
-const taxPending = tax === null;
 
     /* =============================================
        UPDATE HTML
@@ -3278,16 +3245,13 @@ const taxPending = tax === null;
     }
 
     if (taxElement) {
-    taxElement.textContent =
-        tax === null
-            ? "Calculating..."
-            : `$${tax.toFixed(2)}`;
-}
+        taxElement.textContent = "Calculated at payment";
+    }
 
-if (
-    discountRow &&
-    discountElement
-) {
+    if (
+        discountRow &&
+        discountElement
+    ) {
 
     if (
         appliedCartDiscount &&
@@ -3309,7 +3273,8 @@ if (
 }
 
     if (totalElement) {
-    totalElement.textContent = `$${total.toFixed(2)}`;
+    totalElement.textContent =
+        `$${total.toFixed(2)} before tax`;
 }
 
     /* =============================================
@@ -3603,7 +3568,7 @@ if (
                 ) {
 
                     appliedCartDiscount = null;
-estimatedCartTax = null;
+checkoutReviewReady = false;
 
 document.getElementById("cart-pay-now")?.setAttribute("hidden", "");
 document.getElementById("checkout-btn")?.removeAttribute("hidden");
@@ -3617,7 +3582,7 @@ await updateCartSummary();
                     );
                 }
 
-estimatedCartTax = null;
+checkoutReviewReady = false;
 
 const payNowButton = document.getElementById("cart-pay-now");
 const proceedButton = document.getElementById("checkout-btn");
@@ -4161,44 +4126,6 @@ const shippingAddressContinue =
     document.getElementById("shipping-address-continue");
 
 let checkoutShippingAddress = null;
-async function calculateCartTax(cart, shippingAddress, shippingMethodId, discountCode) {
-    console.log("TAX REQUEST:", {
-    shippingMethodId,
-    shippingAddress
-});
-    const response = await fetch(
-        "https://mtc-backend-node.onrender.com/calculate-cart-tax",
-        {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                cart,
-                shippingAddress,
-                shippingMethodId,
-                discountCode
-            })
-        }
-    );
-
-    const result = await response.json();
-
-    console.log("STRIPE TAX RESPONSE:", {
-    status: response.status,
-    shippingMethodId,
-    shippingAddress,
-    result
-});
-
-    if (!response.ok) {
-        throw new Error(
-            result.error || "Unable to calculate sales tax."
-        );
-    }
-
-    return result;
-}
 
 let checkoutPaymentMethod = "stripe";
 
@@ -4210,7 +4137,7 @@ let checkoutPaymentMethod = "stripe";
 function openShippingAddressModal() {
 
     checkoutShippingAddress = null;
-    estimatedCartTax = null;
+    checkoutReviewReady = false;
 
     updateCartSummary();
 
@@ -4590,7 +4517,7 @@ if (checkoutButton) {
                SHIPPING ORDER
             ========================================= */
 
-            if (checkoutShippingAddress && estimatedCartTax !== null) {
+            if (checkoutShippingAddress && checkoutReviewReady) {
                 await startStoreCheckout();
                 return;
             }
@@ -4649,7 +4576,7 @@ if (paypalButton) {
             SHIPPING ORDER
             ========================================= */
 
-            if (checkoutShippingAddress && estimatedCartTax !== null) {
+            if (checkoutShippingAddress && checkoutReviewReady) {
     await startPayPalCheckout();
     return;
 }
@@ -4669,7 +4596,7 @@ const cartPayNowButton =
 
 cartPayNowButton?.addEventListener("click", async () => {
 
-    if (!checkoutShippingAddress) {
+    if (!checkoutShippingAddress || !checkoutReviewReady) {
         alert("Please enter your shipping address.");
         openShippingAddressModal();
         return;
@@ -4787,7 +4714,7 @@ shippingAddressForm?.addEventListener(
 
 if (!showCheckoutLoading(
     "Preparing Your Order",
-    "Calculating sales tax and preparing your order details. Please wait..."
+    "Preparing your order details. Please wait..."
 )) {
     return;
 }
@@ -4805,29 +4732,16 @@ try {
         shippingAddressError.textContent = "";
     }
 
-    const taxResult = await calculateCartTax(
-        getCart(),
-        checkoutShippingAddress,
-        selectedCartShippingMethod?.id,
-        appliedCartDiscount?.code || null
-    );
-
-    const estimatedTax = Number(taxResult.tax);
-
-    if (!Number.isFinite(estimatedTax) || estimatedTax < 0) {
-        throw new Error("Invalid sales tax estimate.");
-    }
-
-    estimatedCartTax = estimatedTax;
-
     await updateCartSummary();
 
-} catch (error) {
+    checkoutReviewReady = true;
+
+    } catch (error) {
 
     console.error("CART TAX ESTIMATE ERROR:", error);
 
     checkoutShippingAddress = null;
-    estimatedCartTax = null;
+    checkoutReviewReady = false;
 
     if (shippingAddressError) {
         shippingAddressError.textContent = error.message;
