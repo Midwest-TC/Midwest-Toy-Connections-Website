@@ -4,7 +4,7 @@
 const MTC_APPLICATION = {
     version: "1.0.0",
     size: "152 MB",
-    downloadUrl: "sha256:42b84c4d875775e6c5c9b707a40aeb2c18dcea9a7a26caaf40ee8f6963439f84"
+    downloadUrl: "https://github.com/Midwest-TC/Midwest-Toy-Connections-Website/releases/download/v1.0.0/MTC.Admin.Setup.exe"
 };
 document.addEventListener("DOMContentLoaded", () => {
     const downloadButton = document.getElementById("downloadButton");
