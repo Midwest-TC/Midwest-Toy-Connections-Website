@@ -4,7 +4,7 @@
 const MTC_APPLICATION = {
     version: "1.0.0",
     size: "152 MB",
-    downloadUrl: ""
+    downloadUrl: "PASTE_YOUR_COPIED_LINK_HERE"
 };
 document.addEventListener("DOMContentLoaded", () => {
     const downloadButton = document.getElementById("downloadButton");
